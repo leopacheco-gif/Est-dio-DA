@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Estúdio — Direção de Arte</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:ital,wght@1,500;1,600&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --page-bg:#0E0E10;
+  --card-white:#FFFFFF;
+  --card-black:#141416;
+  --blue-1:#2B4EFF;
+  --blue-2:#6C90FF;
+  --lime:#C9F26C;
+  --lime-soft:#E8F7C8;
+  --amber:#F2A93B;
+  --ink:#111113;
+  --ink-soft:#6B6B70;
+  --line:#E4E3E0;
+  --line-dark:#2A2A2E;
+  --grey-panel:#F1F0EC;
+  --marker:#FF5A3C;
+  --marker-soft:#FFE2D9;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  padding:26px 0 60px;
+  background-color:#050506;
+  background-image:
+    radial-gradient(ellipse 100% 42% at 50% 0%, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0) 58%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 1px, transparent 1px, transparent 5px),
+    radial-gradient(ellipse 95% 62% at 50% 66%, #EEF2FA 0%, #A7BDF3 16%, #3E5EE3 36%, #131E4E 62%, #050506 92%);
+  background-blend-mode: normal, soft-light, normal;
+  background-attachment: fixed;
+  background-size: cover;
+}
+.page{max-width:760px;margin:0 auto;padding:0 18px;}
+
+/* ---- hero / masthead ---- */
+.hero{text-align:center;padding:8px 0 22px;}
+.avatar-badge{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--blue-1),var(--blue-2));display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:26px;color:#fff;box-shadow:0 8px 24px rgba(43,78,255,0.35);}
+.hero h1{color:#fff;font-family:'Inter',sans-serif;font-weight:700;font-size:30px;letter-spacing:-0.01em;margin:0 0 6px;line-height:1.15;}
+.hero h1 em{font-family:'Fraunces',serif;font-style:italic;font-weight:500;color:var(--lime);}
+.hero .sub{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#9C9CA3;}
+
+/* ---- backup bar ---- */
+.backup-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 16px;font-family:'JetBrains Mono',monospace;font-size:10px;background:var(--card-black);border-radius:20px;padding:8px 16px;}
+.storage-status{padding:3px 10px;border-radius:20px;color:#9C9CA3;}
+.storage-status.ok{color:var(--lime);}
+.storage-status.fail{color:#FF8A6E;}
+.backup-actions{display:flex;gap:14px;}
+.backup-link{color:#9C9CA3;text-decoration:underline;cursor:pointer;}
+.backup-link:hover{color:#fff;}
+
+/* ---- notecount pill (kept for JS, shown inline in backup bar via CSS content) ---- */
+#notecount{color:#fff;}
+
+/* ---- segmented tabs ---- */
+.tabs{display:flex;flex-wrap:wrap;gap:4px;background:var(--card-black);border-radius:999px;padding:5px;margin-bottom:18px;}
+.tab{flex:1;min-width:88px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:0.02em;text-transform:uppercase;padding:10px 6px;cursor:pointer;color:#9C9CA3;border-radius:999px;transition:all .15s;}
+.tab.active{background:#fff;color:var(--ink);font-weight:600;}
+
+.panel{display:none;}
+.panel.active{display:block;}
+
+/* ---- generic card shell ---- */
+.card-shell{border-radius:28px;padding:26px 24px;position:relative;overflow:hidden;margin-bottom:16px;}
+.card-blue .card-shell{background:linear-gradient(135deg,var(--blue-1) 0%,var(--blue-2) 100%);color:#fff;}
+.card-white .card-shell{background:var(--card-white);color:var(--ink);}
+.card-black .card-shell{background:var(--card-black);color:#fff;}
+
+.card-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(0,0,0,0.28);border-radius:999px;padding:5px 12px 5px 5px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.03em;text-transform:uppercase;margin-bottom:16px;}
+.card-white .card-badge{background:var(--ink);color:#fff;}
+.card-black .card-badge{background:rgba(255,255,255,0.12);}
+.card-badge .num{width:18px;height:18px;border-radius:50%;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;}
+.card-white .card-badge .num{background:var(--lime);color:var(--ink);}
+.card-topright{position:absolute;top:26px;right:24px;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.08em;text-transform:uppercase;opacity:0.6;}
+
+.chips{display:flex;flex-wrap:wrap;gap:7px;}
+.chip{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:0.02em;padding:6px 13px;border-radius:999px;cursor:pointer;user-select:none;border:1px solid transparent;}
+.card-blue .chip{background:rgba(255,255,255,0.14);color:#fff;}
+.card-blue .chip.on{background:#fff;color:var(--blue-1);font-weight:700;}
+.card-white .chip{background:var(--grey-panel);color:var(--ink-soft);}
+.card-white .chip.on{background:var(--ink);color:#fff;}
+.card-black .chip{background:rgba(255,255,255,0.1);color:#fff;}
+.card-black .chip.on{background:#fff;color:var(--ink);}
+.chip.on.tipo-fugaz{background:var(--amber)!important;color:#1a1200!important;}
+.chip.on.tipo-fonte{background:var(--blue-1)!important;color:#fff!important;}
+.chip.on.tipo-permanente{background:var(--marker)!important;color:#fff!important;}
+.chip.link-on{background:var(--ink)!important;color:#fff!important;}
+.chip.tag-on{background:var(--lime)!important;color:var(--ink)!important;}
+.empty-note{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink-soft);}
+
+/* ---- SORTEIO ---- */
+.draw-zone{border:1.5px dashed rgba(255,255,255,0.35);border-radius:20px;padding:34px 22px;text-align:center;min-height:130px;display:flex;flex-direction:column;justify-content:center;align-items:center;margin:18px 0;}
+.draw-zone .cat-tag{font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.08em;padding:3px 12px;border-radius:999px;margin-bottom:14px;background:rgba(255,255,255,0.2);}
+.draw-zone .theme{font-family:'Inter',sans-serif;font-weight:800;font-size:22px;line-height:1.28;max-width:520px;}
+.draw-zone .placeholder{font-family:'JetBrains Mono',monospace;font-size:12px;color:rgba(255,255,255,0.65);}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px;}
+.reset-link{font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,0.65);cursor:pointer;text-decoration:underline;}
+.card-white .reset-link,.card-black .reset-link{color:var(--ink-soft);}
+.card-black .reset-link{color:#9C9CA3;}
+.history{display:flex;flex-direction:column;gap:7px;max-height:190px;overflow-y:auto;margin-top:14px;}
+.hist-item{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:9px 13px;border-radius:14px;background:rgba(255,255,255,0.12);}
+.hist-item .tag{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;color:rgba(255,255,255,0.7);white-space:nowrap;}
+
+.stamp-btn{font-family:'Inter',sans-serif;font-weight:700;font-size:13px;border-radius:999px;padding:12px 22px;cursor:pointer;border:none;transition:transform .1s;}
+.stamp-btn:active{transform:scale(0.97);}
+.card-blue .stamp-btn{background:#fff;color:var(--blue-1);}
+.card-white .stamp-btn{background:var(--ink);color:#fff;}
+.card-white .stamp-btn.blue{background:var(--blue-1);color:#fff;}
+.card-black .stamp-btn{background:#fff;color:var(--ink);}
+.stamp-btn:disabled{opacity:0.35;cursor:not-allowed;}
+
+h2.section{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.65);margin:18px 0 8px;}
+.card-white h2.section{color:var(--ink-soft);}
+
+/* ---- NOTAS ---- */
+.current-study{display:flex;justify-content:space-between;align-items:center;background:var(--grey-panel);border-radius:16px;padding:11px 16px;margin-bottom:16px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);}
+.current-study b{font-family:'Inter',sans-serif;font-size:14px;font-weight:700;color:var(--ink);}
+.current-study .clear{cursor:pointer;text-decoration:underline;}
+
+label.field-label{display:block;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-soft);margin:18px 0 7px;}
+label.field-label .hint{text-transform:none;letter-spacing:0;color:#A8A7A2;font-size:10.5px;}
+input[type=text],textarea,select{width:100%;font-family:'Inter',sans-serif;font-size:14px;color:var(--ink);border:none;border-bottom:1.5px solid var(--line);background:transparent;padding:8px 2px;outline:none;resize:vertical;}
+input[type=text]:focus,textarea:focus,select:focus{border-bottom-color:var(--blue-1);}
+textarea{min-height:52px;line-height:1.55;}
+select{background:var(--card-white);padding:9px;border:1.5px solid var(--line);border-radius:10px;}
+
+.note-block{border-radius:18px;padding:16px 18px;margin-top:14px;background:var(--grey-panel);border-left:4px solid transparent;}
+.note-block.fugaz{border-left-color:var(--amber);}
+.note-block.fonte{border-left-color:var(--blue-1);}
+.note-block.permanente{border-left-color:var(--marker);}
+.note-block .block-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.note-block .block-head .dot{width:9px;height:9px;border-radius:50%;}
+.note-block.fugaz .dot{background:var(--amber);}
+.note-block.fonte .dot{background:var(--blue-1);}
+.note-block.permanente .dot{background:var(--marker);}
+.note-block .block-head span.name{font-family:'Inter',sans-serif;font-weight:700;font-size:13px;}
+.note-block .block-head span.desc{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--ink-soft);}
+.note-block input, .note-block textarea{margin-top:4px;}
+
+.linkbox{max-height:130px;overflow-y:auto;border-radius:14px;padding:10px;margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;background:var(--grey-panel);}
+
+.statbar{display:flex;gap:10px;margin-bottom:16px;}
+.stat{flex:1;padding:14px 16px;border-radius:16px;background:var(--grey-panel);}
+.stat .n{font-family:'Inter',sans-serif;font-weight:800;font-size:22px;}
+.stat .l{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;color:var(--ink-soft);letter-spacing:0.05em;}
+
+.filter-row{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 14px;}
+.filter-sep{width:1px;background:var(--line);margin:0 4px;}
+
+.note-card{position:relative;border-radius:16px;padding:14px 16px 14px 52px;margin-bottom:10px;background:var(--grey-panel);scroll-margin-top:20px;}
+.note-card.highlight{outline:2px solid var(--marker);}
+.note-card .idbox{position:absolute;left:0;top:0;bottom:0;width:40px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-soft);writing-mode:vertical-rl;}
+.note-card .meta{display:flex;justify-content:space-between;align-items:center;font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--ink-soft);margin-bottom:6px;}
+.note-card .tipo-badge{font-size:9px;text-transform:uppercase;padding:2px 9px;border-radius:999px;letter-spacing:0.03em;font-weight:600;}
+.note-card .tipo-badge.fugaz{background:var(--amber);color:#1a1200;}
+.note-card .tipo-badge.fonte{background:var(--blue-1);color:#fff;}
+.note-card .tipo-badge.permanente{background:var(--marker);color:#fff;}
+.note-card .content{font-size:13.5px;line-height:1.6;color:var(--ink);margin:4px 0;white-space:pre-wrap;}
+.note-card .src{font-size:12px;color:var(--ink-soft);font-style:italic;margin-top:4px;}
+.note-card .links-row{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;}
+.note-card .links-row .lbl{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--ink-soft);text-transform:uppercase;margin-right:2px;}
+.note-card .links-row span.linkchip{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--ink);background:#fff;padding:3px 9px;border-radius:999px;cursor:pointer;}
+.note-card .links-row span.linkchip:hover{background:var(--ink);color:#fff;}
+.note-card .tags-row{margin-top:6px;display:flex;flex-wrap:wrap;gap:5px;}
+.note-card .tags-row span{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:#fff;background:#8FBF3F;padding:3px 9px;border-radius:999px;cursor:pointer;}
+.note-card .del{position:absolute;top:10px;right:12px;font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--ink-soft);cursor:pointer;background:none;border:none;}
+.note-card .del:hover{color:var(--marker);}
+
+.empty{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-soft);text-align:center;padding:28px 0;border-radius:16px;background:var(--grey-panel);}
+.card-blue .empty{background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.75);}
+.card-black .empty{background:rgba(255,255,255,0.08);color:#B8B8BE;}
+
+/* ---- AULA ---- */
+.aula-picker{display:flex;gap:10px;align-items:center;margin-bottom:20px;flex-wrap:wrap;}
+.aula-picker select{background:#1D1D20;border-color:#2E2E33;color:#fff;}
+.aula-section{margin-bottom:18px;}
+.aula-section .lbl{display:flex;justify-content:space-between;align-items:baseline;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#9C9CA3;margin-bottom:8px;}
+.aula-section .lbl .n{font-family:'Inter',sans-serif;font-weight:700;font-size:11px;color:var(--lime);}
+.aula-section textarea{min-height:90px;border-radius:14px;padding:12px;background:#1D1D20;border:1.5px solid #2E2E33;color:#fff;}
+.aula-section input[type=text]{border-radius:14px;padding:12px;background:#1D1D20;border:1.5px solid #2E2E33;color:#fff;}
+.aula-section textarea:focus,.aula-section input:focus{border-color:var(--lime);}
+.copy-bar{display:flex;align-items:center;gap:12px;margin-top:6px;flex-wrap:wrap;}
+.copied-msg,.saved-aula-msg{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--lime);display:none;}
+
+/* ---- INDICE ---- */
+.ext-launch{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--blue-1);text-decoration:underline;cursor:pointer;}
+.ext-launch:hover{color:var(--ink);}
+
+.note-card .ext-row{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;}
+.note-card .ext-row a{font-family:'JetBrains Mono',monospace;font-size:9.5px;text-decoration:none;padding:4px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;}
+.note-card .ext-row a.gdoc{background:#E8F0FE;color:#1A56DB;}
+.note-card .ext-row a.notebook{background:#F1E7FE;color:#7A3FE0;}
+
+/* ---- modal ---- */
+.modal-overlay{position:fixed;inset:0;background:rgba(5,5,7,0.72);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto;z-index:100;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--card-white);border-radius:24px;max-width:520px;width:100%;padding:26px 24px;position:relative;margin-top:20px;}
+.modal-close{position:absolute;top:16px;right:18px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-soft);cursor:pointer;background:none;border:none;}
+.modal-close:hover{color:var(--marker);}
+.modal-box .meta{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-soft);margin-bottom:10px;}
+.modal-box .tipo-badge{font-size:9px;text-transform:uppercase;padding:3px 10px;border-radius:999px;letter-spacing:0.03em;font-weight:600;margin-right:8px;}
+.modal-box .tipo-badge.fugaz{background:var(--amber);color:#1a1200;}
+.modal-box .tipo-badge.fonte{background:var(--blue-1);color:#fff;}
+.modal-box .tipo-badge.permanente{background:var(--marker);color:#fff;}
+.modal-box h3{font-family:'Inter',sans-serif;font-weight:700;font-size:17px;margin:6px 0 4px;}
+.modal-box .content{font-size:14.5px;line-height:1.65;color:var(--ink);white-space:pre-wrap;margin:10px 0;}
+.modal-box .src{font-size:13px;color:var(--ink-soft);font-style:italic;}
+.modal-box .tags-row{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;}
+.modal-box .tags-row span{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:#fff;background:#8FBF3F;padding:3px 9px;border-radius:999px;}
+.modal-box .links-row{margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-soft);}
+.modal-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;}
+.modal-actions a{font-family:'Inter',sans-serif;font-weight:700;font-size:13px;text-decoration:none;border-radius:999px;padding:11px 18px;display:inline-flex;align-items:center;gap:6px;}
+.modal-actions a.gdoc{background:#1A56DB;color:#fff;}
+.modal-actions a.notebook{background:#7A3FE0;color:#fff;}
+.modal-actions a.pdf{background:var(--ink);color:#fff;}
+
+.idx-search{width:100%;font-family:'Inter',sans-serif;font-size:14px;padding:12px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--grey-panel);margin-bottom:16px;outline:none;}
+.idx-search:focus{border-color:var(--blue-1);}
+
+/* ---- TEMAS NOVOS / ACTIVE RECALL ---- */
+.card-recall .card-shell{background:linear-gradient(160deg,#141416 0%,#0C1D12 100%);color:#fff;}
+.card-recall .card-badge{background:rgba(201,242,108,0.16);color:var(--lime);}
+.card-recall .card-badge .num{background:var(--lime);color:#10210a;}
+.card-recall .stamp-btn{background:var(--lime);color:#10210a;}
+.recall-intro{font-size:13.5px;line-height:1.6;color:#C7C7CC;margin:0 0 20px;max-width:520px;}
+.recall-card{border-radius:18px;background:rgba(255,255,255,0.06);padding:16px 18px;margin-bottom:12px;}
+.recall-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;}
+.recall-head .cat-tag{font-family:'JetBrains Mono',monospace;font-size:9.5px;text-transform:uppercase;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,0.12);color:#D6D6DA;}
+.recall-status{font-family:'JetBrains Mono',monospace;font-size:9.5px;text-transform:uppercase;letter-spacing:0.03em;color:#9C9CA3;}
+.recall-status.urgent{color:var(--lime);font-weight:700;}
+.recall-card h4{font-family:'Inter',sans-serif;font-weight:700;font-size:15.5px;margin:2px 0 6px;}
+.recall-meta{font-family:'JetBrains Mono',monospace;font-size:10px;color:#9C9CA3;margin-bottom:12px;}
+.recall-body{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.12);}
+.recall-input{width:100%;min-height:80px;font-family:'Inter',sans-serif;font-size:13.5px;color:#fff;background:rgba(0,0,0,0.35);border:1.5px solid rgba(255,255,255,0.15);border-radius:14px;padding:12px;outline:none;resize:vertical;line-height:1.55;}
+.recall-input:focus{border-color:var(--lime);}
+.recall-reveal{margin-top:14px;}
+.recall-reveal .note-ref{background:rgba(255,255,255,0.06);border-radius:12px;padding:10px 13px;margin-bottom:8px;font-size:13px;line-height:1.55;color:#E4E4E8;}
+.recall-reveal .note-ref .tag{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;color:#9C9CA3;display:block;margin-bottom:4px;}
+.recall-rate{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+.rate-btn{font-family:'JetBrains Mono',monospace;font-size:11px;padding:9px 14px;border-radius:999px;cursor:pointer;border:none;color:#fff;}
+.rate-btn[data-rating="esqueci"]{background:#B33A2E;}
+.rate-btn[data-rating="parcial"]{background:#B8862F;}
+.rate-btn[data-rating="bem"]{background:#3C8F53;}
+.rate-btn:hover{filter:brightness(1.12);}
+.recall-rated-msg{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--lime);margin-top:10px;display:none;}
+
+.tag-cloud{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px;}
+.tag-chip{font-family:'JetBrains Mono',monospace;font-size:10.5px;padding:6px 13px;border-radius:999px;cursor:pointer;color:#5B8A2A;background:var(--lime-soft);}
+.tag-chip .n{opacity:0.65;margin-left:4px;}
+.tag-chip.on{background:#8FBF3F;color:#fff;}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hero">
+    <div class="avatar-badge">✳</div>
+    <h1>Estúdio de <em>Direção de Arte</em></h1>
+    <div class="sub">Sorteio · Notas Zettelkasten · Aula</div>
+  </div>
+
+  <div class="backup-bar">
+    <span id="storage-status" class="storage-status checking">verificando armazenamento...</span>
+    <span class="backup-actions">
+      <span style="color:#9C9CA3;">§ <b id="notecount">0</b> notas</span>
+      <span class="backup-link" id="export-btn">exportar json</span>
+      <span class="backup-link" id="export-pdf-btn">exportar pdf</span>
+      <span class="backup-link" id="import-btn">importar</span>
+      <input type="file" id="import-file" accept="application/json" style="display:none;">
+    </span>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="sortear">Sortear</div>
+    <div class="tab" data-tab="notas">Notas</div>
+    <div class="tab" data-tab="aula">Aula</div>
+    <div class="tab" data-tab="indice">Índice</div>
+    <div class="tab" data-tab="recall">Temas Novos</div>
+  </div>
+
+  <!-- ===== SORTEAR ===== -->
+  <div class="panel active card-blue" id="panel-sortear">
+   <div class="card-shell">
+    <div class="card-topright">Direção de Arte</div>
+    <div class="card-badge"><span class="num">1</span>Sorteio de temas</div>
+
+    <div class="chips" id="filters">
+      <div class="chip on" data-v="todos">Todos</div>
+      <div class="chip" data-v="tecnico">Técnico</div>
+      <div class="chip" data-v="analitico">Analítico</div>
+      <div class="chip" data-v="historico">Histórico</div>
+    </div>
+
+    <div class="draw-zone" id="draw-zone">
+      <div class="placeholder">Clique em "Sortear tema" para começar</div>
+    </div>
+
+    <div class="actions">
+      <button class="stamp-btn" id="draw-btn">Sortear tema</button>
+      <button class="stamp-btn" id="study-btn" disabled>Iniciar estudo deste tema →</button>
+      <span class="reset-link" id="reset-link">reiniciar sorteio</span>
+    </div>
+
+    <h2 class="section">Últimos sorteados</h2>
+    <div class="history" id="history"></div>
+   </div>
+  </div>
+
+  <!-- ===== NOTAS ===== -->
+  <div class="panel card-white" id="panel-notas">
+   <div class="card-shell">
+    <div class="card-topright">Direção de Arte</div>
+    <div class="card-badge"><span class="num">2</span>Notas zettelkasten</div>
+
+    <div class="current-study" id="current-study" style="display:none;">
+      <div>Estudando agora: <b id="current-study-theme"></b></div>
+      <span class="clear" id="clear-study">trocar tema</span>
+    </div>
+
+    <label class="field-label">Tema desta sessão de estudo</label>
+    <input type="text" id="f-tema" placeholder="Tema estudado (pode vir do sorteio ou ser digitado)">
+
+    <div class="note-block fugaz">
+      <div class="block-head"><span class="dot"></span><span class="name">Nota fugaz</span><span class="desc">— captura rápida, um insight solto</span></div>
+      <textarea id="f-fugaz" placeholder="O que te chamou atenção agora, sem elaborar ainda..."></textarea>
+    </div>
+
+    <div class="note-block fonte">
+      <div class="block-head"><span class="dot"></span><span class="name">Fonte / leitura</span><span class="desc">— o que uma referência disse</span></div>
+      <input type="text" id="f-fonte-ref" placeholder="Referência: livro, artigo, autor, vídeo...">
+      <textarea id="f-fonte-texto" placeholder="O que essa fonte apresenta ou defende"></textarea>
+    </div>
+
+    <div class="note-block permanente">
+      <div class="block-head"><span class="dot"></span><span class="name">Permanente</span><span class="desc">— a ideia elaborada, com suas palavras</span></div>
+      <textarea id="f-permanente" placeholder="Desenvolva a ideia central: por que importa, como se aplica, que exemplo ilustra"></textarea>
+    </div>
+
+    <label class="field-label">Notas vinculadas <span class="hint">— conecte a ideias já arquivadas (além dos blocos preenchidos acima, que se vinculam automaticamente entre si)</span></label>
+    <div class="linkbox" id="link-box"><div class="empty-note">Nenhuma nota arquivada ainda para vincular.</div></div>
+
+    <label class="field-label">Tags livres <span class="hint">— separe por vírgula, valem para todos os blocos preenchidos</span></label>
+    <input type="text" id="f-tags" placeholder="Ex.: grid, editorial, suíço">
+
+    <label class="field-label">Documento no Google Docs <span class="hint">— link do documento com anotações completas desta sessão</span></label>
+    <input type="text" id="f-gdoc" placeholder="https://docs.google.com/document/d/...">
+
+    <label class="field-label">Notebook no NotebookLM (Gemini) <span class="hint">— link do notebook usado para estudar este tema</span></label>
+    <input type="text" id="f-notebook" placeholder="https://notebooklm.google.com/notebook/...">
+
+    <div class="actions" style="margin-top:10px;">
+      <span class="ext-launch" id="new-gdoc-btn">+ novo Google Doc</span>
+      <span class="ext-launch" id="open-notebooklm-btn">abrir NotebookLM ↗</span>
+    </div>
+
+    <div class="actions" style="margin-top:18px;">
+      <button class="stamp-btn" id="save-note-btn">Arquivar nota(s)</button>
+      <span class="reset-link" id="saved-msg" style="display:none;color:var(--blue-1);text-decoration:none;font-weight:600;">✓ arquivado</span>
+    </div>
+
+    <h2 class="section">Panorama</h2>
+    <div class="statbar">
+      <div class="stat"><div class="n" id="stat-total">0</div><div class="l">Notas totais</div></div>
+      <div class="stat"><div class="n" id="stat-permanentes">0</div><div class="l">Permanentes</div></div>
+      <div class="stat"><div class="n" id="stat-temas">0</div><div class="l">Temas estudados</div></div>
+    </div>
+
+    <div class="filter-row" id="notes-filter"></div>
+    <div id="notes-list"></div>
+   </div>
+  </div>
+
+  <!-- ===== AULA ===== -->
+  <div class="panel card-black" id="panel-aula">
+   <div class="card-shell">
+    <div class="card-topright">Direção de Arte</div>
+    <div class="card-badge"><span class="num">3</span>Estrutura da aula</div>
+
+    <div class="aula-picker">
+      <select id="aula-tema-select"><option value="">Selecione um tema estudado...</option></select>
+      <button class="stamp-btn" id="gen-aula-btn">Puxar notas do tema</button>
+    </div>
+    <div id="aula-form" style="display:none;">
+      <div class="aula-section">
+        <div class="lbl"><span class="n">01</span><span>Introdução</span></div>
+        <textarea id="aula-intro" placeholder="Contextualize o tema: por que ele importa, o que vai ser abordado"></textarea>
+      </div>
+      <div class="aula-section">
+        <div class="lbl"><span class="n">02</span><span>Desenvolvimento do tema</span><span id="aula-dev-count" style="margin-left:auto;"></span></div>
+        <textarea id="aula-dev" style="min-height:160px;" placeholder="Preenchido a partir das notas permanentes deste tema — edite livremente"></textarea>
+      </div>
+      <div class="aula-section">
+        <div class="lbl"><span class="n">03</span><span>Aplicabilidade no trabalho</span></div>
+        <textarea id="aula-aplic" placeholder="Como essa ideia se aplica no seu portfólio, num projeto ou briefing real"></textarea>
+      </div>
+      <div class="aula-section">
+        <div class="lbl"><span class="n">04</span><span>Referências</span></div>
+        <textarea id="aula-ref" placeholder="Preenchido a partir das notas de fonte/leitura deste tema — edite livremente"></textarea>
+      </div>
+      <div class="aula-section">
+        <div class="lbl"><span class="n">05</span><span>Link do resumo</span></div>
+        <input type="text" id="aula-link" placeholder="Link para o resumo completo (Notion, Google Docs, etc.)">
+      </div>
+      <div id="aula-pending"></div>
+      <div class="copy-bar">
+        <button class="stamp-btn" id="save-aula-btn">Salvar aula</button>
+        <button class="stamp-btn" id="copy-aula-btn">Copiar estrutura</button>
+        <span class="saved-aula-msg" id="saved-aula-msg">✓ aula salva</span>
+        <span class="copied-msg" id="copied-msg">✓ copiado</span>
+      </div>
+    </div>
+    <div id="aula-empty" class="empty">Escolha um tema acima para montar a aula.</div>
+   </div>
+  </div>
+
+  <!-- ===== INDICE ===== -->
+  <div class="panel card-white" id="panel-indice">
+   <div class="card-shell">
+    <div class="card-topright">Direção de Arte</div>
+    <div class="card-badge"><span class="num">4</span>Índice geral</div>
+
+    <div class="statbar">
+      <div class="stat"><div class="n" id="idx-total">0</div><div class="l">Notas no arquivo</div></div>
+      <div class="stat"><div class="n" id="idx-tags">0</div><div class="l">Tags livres</div></div>
+    </div>
+    <input type="text" class="idx-search" id="idx-search" placeholder="Pesquisar por conteúdo, tema, tag ou fonte...">
+    <div class="actions" style="margin:-6px 0 16px;">
+      <span class="ext-launch" id="export-filtered-pdf-btn">exportar PDF deste filtro ↓</span>
+    </div>
+    <h2 class="section" style="margin-top:0;">Filtrar por tag</h2>
+    <div class="tag-cloud" id="tag-cloud"></div>
+    <div id="idx-list"></div>
+   </div>
+  </div>
+
+  <!-- ===== TEMAS NOVOS (ACTIVE RECALL) ===== -->
+  <div class="panel card-recall" id="panel-recall">
+   <div class="card-shell">
+    <div class="card-topright">Direção de Arte</div>
+    <div class="card-badge"><span class="num">5</span>Active Recall</div>
+
+    <p class="recall-intro">Temas que você sorteou ou começou a estudar mas ainda não consolidou numa nota permanente. Antes de olhar o que já anotou, tente lembrar de memória — é essa recuperação ativa que fixa o conteúdo. Depois compare e se autoavalie.</p>
+
+    <div id="recall-list"></div>
+   </div>
+  </div>
+
+</div>
+
+<div class="modal-overlay" id="note-modal">
+  <div class="modal-box">
+    <button class="modal-close" id="modal-close-btn">fechar ✕</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+
+const THEMES = [
+
+["Sistemas de grid modular","tecnico"],["Grid de linha de base (baseline grid)","tecnico"],
+["Hierarquia tipográfica","tecnico"],["Kerning e tracking em títulos","tecnico"],
+["Escala tipográfica modular","tecnico"],["Tipografia variável (variable fonts)","tecnico"],
+["Contraste em pares tipográficos","tecnico"],["Legibilidade vs leiturabilidade","tecnico"],
+["Tipos serifados x sem serifa em identidade","tecnico"],["Espaçamento entre linhas (leading)","tecnico"],
+["Cor aditiva vs subtrativa (RGB x CMYK)","tecnico"],["Teoria da cor: complementares e análogas","tecnico"],
+["Psicologia da cor em marcas","tecnico"],["Paletas monocromáticas em campanhas","tecnico"],
+["Contraste de cor para acessibilidade (WCAG)","tecnico"],["Daltonismo e design inclusivo","tecnico"],
+["Impressão offset vs digital","tecnico"],["Serigrafia aplicada a pôsteres","tecnico"],
+["Risografia como técnica de impressão","tecnico"],["Acabamentos especiais: verniz UV, hot stamping","tecnico"],
+["Gramatura de papel e sua percepção tátil","tecnico"],["Pantone e sistemas de cor spot","tecnico"],
+["Sangria, margem e área de segurança","tecnico"],["Retícula de meio-tom (halftone)","tecnico"],
+["Composição fotográfica: regra dos terços","tecnico"],["Direção de luz em still life publicitário","tecnico"],
+["Balanço de branco e temperatura de cor","tecnico"],["Profundidade de campo em still de produto","tecnico"],
+["Retoque de imagem e photobashing","tecnico"],["Composição digital (compositing)","tecnico"],
+["Motion design: princípios de animação aplicados a UI","tecnico"],["Easing e curvas de animação","tecnico"],
+["Storyboard para peças audiovisuais","tecnico"],["Wireframing de baixa fidelidade","tecnico"],
+["Prototipagem de alta fidelidade","tecnico"],["Design systems e bibliotecas de componentes","tecnico"],
+["Grid responsivo para telas","tecnico"],["Atomic design (átomos, moléculas, organismos)","tecnico"],
+["Acessibilidade em interfaces (WCAG)","tecnico"],["Design para modo escuro","tecnico"],
+["Tipografia em telas x tipografia impressa","tecnico"],["Renderização de fontes (hinting, anti-aliasing)","tecnico"],
+["Compressão de imagem para web","tecnico"],["Formatos vetoriais x rasterizados","tecnico"],
+["Ilustração vetorial aplicada a branding","tecnico"],["Sistemas de ícones consistentes","tecnico"],
+["Grid de 12 colunas em design editorial","tecnico"],["Diagramação de revista","tecnico"],
+["Paginação e ritmo visual em livros","tecnico"],["Marca d'água e proteção de imagem","tecnico"],
+["Croma key na produção publicitária","tecnico"],["Direção de arte em still fotográfico de moda","tecnico"],
+["Styling e produção de cena publicitária","tecnico"],["Storyboarding para comerciais de TV","tecnico"],
+["Roteiro visual (shot list)","tecnico"],["Color grading em campanhas audiovisuais","tecnico"],
+["LUTs e padronização de cor em vídeo","tecnico"],["Tipometria: unidades pica, ponto, em","tecnico"],
+["Grelha áurea e proporção áurea em layout","tecnico"],["Sistema modular de Josef Müller-Brockmann","tecnico"],
+["Grid de revista baseado em múltiplos de coluna","tecnico"],["Mockups fotorrealistas para apresentação","tecnico"],
+["Renderização 3D aplicada a embalagens","tecnico"],["Modelagem 3D para design de produto publicitário","tecnico"],
+["Texturização e materiais em CGI publicitário","tecnico"],["Impressão em grandes formatos (outdoor, backlight)","tecnico"],
+["Adaptação de peças para diferentes formatos de mídia","tecnico"],["Templates responsivos para redes sociais","tecnico"],
+["Motion graphics para redes sociais (Reels, Stories)","tecnico"],["Design de apresentações (deck de venda)","tecnico"],
+["Grid de apresentação e hierarquia de slides","tecnico"],["Correlato visual de identidade sonora de marca","tecnico"],
+["Sistemas de identidade visual flexíveis (logotipos dinâmicos)","tecnico"],["Construção geométrica de logotipos","tecnico"],
+["Grid de construção de marca (logo grid)","tecnico"],["Testes de redução e ampliação de logotipo","tecnico"],
+["Versões monocromáticas e negativas de marca","tecnico"],["Aplicação de marca em diferentes materiais","tecnico"],
+["Manual de identidade visual (brand guidelines)","tecnico"],["Tom de voz visual e consistência de linguagem","tecnico"],
+["Sistemas de cor para UI (design tokens)","tecnico"],["Grid de 8pt em design de interface","tecnico"],
+["Componentização em design systems digitais","tecnico"],["Prototipação de microinterações","tecnico"],
+["Design de embalagem estrutural (dielines)","tecnico"],["Prova de cor (color proofing) em produção gráfica","tecnico"],
+["Impressão com tintas especiais (metálicas, fluorescentes)","tecnico"],["Corte e vinco em embalagens promocionais","tecnico"],
+["Produção de POP e materiais de ponto de venda","tecnico"],["Sinalização e wayfinding em ambientes de marca","tecnico"],
+["Grid urbano aplicado a OOH (out of home)","tecnico"],["Adaptação de campanha para mídia exterior","tecnico"],
+["Tipografia condensada para outdoors","tecnico"],["Testes A/B em peças de performance","tecnico"],
+["Otimização de banners para conversão","tecnico"],["Grid para e-mail marketing responsivo","tecnico"],
+["Produção de GIFs animados para campanhas digitais","tecnico"],["Food styling em still publicitário","tecnico"],
+["Iluminação de estúdio para still de produto","tecnico"],["Croma e saturação aplicados a identidade de marca","tecnico"],
+["Semiótica aplicada à publicidade","analitico"],["Análise de conotação e denotação em anúncios","analitico"],
+["Retórica visual: metáfora e metonímia em campanhas","analitico"],["Análise de discurso publicitário","analitico"],
+["Estudo de caso: rebranding e percepção de marca","analitico"],["Brand equity e ativos visuais de marca","analitico"],
+["Arquétipos de marca (Jung aplicado ao branding)","analitico"],["Posicionamento de marca x identidade visual","analitico"],
+["Análise SWOT aplicada a identidade visual","analitico"],["Benchmarking visual entre concorrentes","analitico"],
+["Pesquisa de tendências (trend research) em design","analitico"],["Cool hunting e antecipação de tendências","analitico"],
+["Análise de público-alvo e linguagem visual","analitico"],["Segmentação de mercado e adaptação criativa","analitico"],
+["Testes de percepção de marca (brand tracking)","analitico"],["Neuromarketing aplicado ao design","analitico"],
+["Eye tracking em anúncios impressos","analitico"],["Heatmaps e análise de atenção visual","analitico"],
+["Análise de usabilidade em peças digitais","analitico"],["Crítica de design: crítica formal x crítica funcional","analitico"],
+["Análise comparativa de identidades visuais de bancos","analitico"],["Estudo de caso: campanhas de rebranding malsucedidas","analitico"],
+["Análise de campanhas premiadas em festivais (Cannes Lions)","analitico"],["Critérios de avaliação em júris publicitários","analitico"],
+["Análise de briefing: do problema ao conceito","analitico"],["Metodologia de brainstorming criativo","analitico"],
+["Design thinking aplicado à criação publicitária","analitico"],["Análise de insight criativo em campanhas históricas","analitico"],
+["Estudo de linguagem persuasiva em copywriting visual","analitico"],["Relação entre texto e imagem em anúncios impressos","analitico"],
+["Análise de tipografia expressiva como narrativa","analitico"],["Minimalismo x maximalismo em branding","analitico"],
+["Sustentabilidade e ética no design publicitário","analitico"],["Greenwashing visual: análise crítica","analitico"],
+["Representatividade e diversidade em campanhas publicitárias","analitico"],["Análise de estereótipos visuais na publicidade","analitico"],
+["Publicidade e construção de identidade de gênero","analitico"],["Estudo crítico de publicidade infantil","analitico"],
+["Regulação e ética visual em publicidade (CONAR)","analitico"],["Direitos autorais e plágio em design","analitico"],
+["Apropriação cultural em campanhas publicitárias","analitico"],["Análise de fracassos de campanhas internacionais","analitico"],
+["Localização de campanhas globais para mercados locais","analitico"],["Estudo de caso: Coca-Cola e consistência de marca global","analitico"],
+["Estudo de caso: Nike e storytelling de marca","analitico"],["Estudo de caso: Apple e minimalismo como estratégia","analitico"],
+["Análise do sistema visual da Airbnb","analitico"],["Estudo de caso: identidade visual do Google e flexibilidade de marca","analitico"],
+["Análise da evolução visual de marcas centenárias","analitico"],["Estudo de caso: rebranding da Burberry","analitico"],
+["Análise crítica de embalagens de luxo","analitico"],["Estudo de caso: design de embalagem e decisão de compra","analitico"],
+["Análise do papel do design na experiência de unboxing","analitico"],["Estudo do consumo visual em redes sociais","analitico"],
+["Estética de feed no Instagram como direção de arte","analitico"],["Cultura visual dos memes e sua apropriação publicitária","analitico"],
+["Análise de influenciadores como diretores de arte pessoais","analitico"],["Estética de nostalgia (retro/vintage) em campanhas atuais","analitico"],
+["Ciclos de tendências visuais: teoria do retorno estético","analitico"],["Análise da estética Y2K no design contemporâneo","analitico"],
+["Brutalismo digital: análise crítica","analitico"],["Estudo do minimalismo corporativo pós-2010","analitico"],
+["Análise da estética 'corporate memphis' em ilustração","analitico"],["Crítica ao design genérico gerado por IA","analitico"],
+["Ética do uso de inteligência artificial na criação visual","analitico"],["Autoria e originalidade na era da geração por IA","analitico"],
+["Impacto da automação no trabalho do diretor de arte","analitico"],["Análise de portfólio: o que diferencia um bom case","analitico"],
+["Processo criativo de agências históricas (DDB, Ogilvy)","analitico"],["Filosofia criativa de Bill Bernbach","analitico"],
+["Método de David Ogilvy para publicidade","analitico"],["Análise da revolução criativa dos anos 1960","analitico"],
+["Comparativo entre agências americanas e europeias","analitico"],["Análise de campanhas de bem social (publicidade de causa)","analitico"],
+["Estudo de caso: campanhas premiadas de conscientização","analitico"],["Relação entre arte contemporânea e publicidade","analitico"],
+["Uso de referências artísticas em campanhas","analitico"],["Paródia e intertextualidade em anúncios","analitico"],
+["Estudo semiótico de logotipos minimalistas","analitico"],["Análise crítica da tipografia em campanhas políticas","analitico"],
+["Identidade visual em campanhas eleitorais","analitico"],["Comunicação visual de movimentos sociais","analitico"],
+["Estudo de caso: cartazes de protesto como direção de arte","analitico"],["Propaganda como precursora do design gráfico","analitico"],
+["Publicidade em tempos de crise econômica","analitico"],["Consumo e status através do design de produto","analitico"],
+["Relação entre luxo e minimalismo visual","analitico"],["Estética 'quiet luxury' em branding","analitico"],
+["Comparativo entre fast fashion e branding sustentável","analitico"],["Papel da tipografia na percepção de credibilidade","analitico"],
+["Confiança visual em marcas financeiras","analitico"],["Direção de arte em campanhas de saúde pública","analitico"],
+["Estudo de caso: campanhas de vacinação e comunicação visual","analitico"],["Comunicação visual em momentos de crise (pandemia)","analitico"],
+["Impacto cultural de campanhas virais","analitico"],["Mecanismos de viralização visual","analitico"],
+["Relação entre humor e memorabilidade em anúncios","analitico"],["Uso de nostalgia como gatilho emocional","analitico"],
+["Storytelling visual em campanhas de marca","analitico"],["Análise crítica de festivais de criatividade e seus vieses","analitico"],
+["Origens do design gráfico moderno na Bauhaus","historico"],["Influência do Construtivismo russo na publicidade","historico"],
+["Cartazes de propaganda soviética e linguagem visual","historico"],["Movimento De Stijl e a geometria na comunicação visual","historico"],
+["Art Nouveau e os cartazes de Alphonse Mucha","historico"],["Cartazes de Toulouse-Lautrec e o nascimento do cartaz moderno","historico"],
+["Futurismo italiano e tipografia dinâmica","historico"],["Dadaísmo e a colagem como linguagem publicitária","historico"],
+["Surrealismo aplicado à fotografia publicitária","historico"],["Escola Suíça e o estilo tipográfico internacional","historico"],
+["Josef Müller-Brockmann e o grid sistemático","historico"],["Armin Hofmann e o ensino do design na Basel School","historico"],
+["Herbert Bayer e a tipografia universal da Bauhaus","historico"],["Jan Tschichold e a Nova Tipografia (Die Neue Typographie)","historico"],
+["Paul Rand e a construção de identidades corporativas americanas","historico"],["Saul Bass e a linguagem visual do cinema e branding","historico"],
+["Milton Glaser e o cartaz 'I ♥ NY'","historico"],["Push Pin Studios e a ilustração conceitual americana","historico"],
+["A Escola de Ulm e o design sistemático pós-guerra","historico"],["A revolução criativa de Bill Bernbach na DDB","historico"],
+["A campanha 'Think Small' da Volkswagen e a virada publicitária","historico"],["David Ogilvy e a fundação da Ogilvy & Mather","historico"],
+["A era de ouro da publicidade americana (anos 1960)","historico"],["O nascimento da Madison Avenue como centro publicitário","historico"],
+["A ascensão das agências full-service no pós-guerra","historico"],["Neville Brody e a tipografia experimental dos anos 1980","historico"],
+["A revista The Face e a direção de arte editorial britânica","historico"],["Punk e o design de capas de discos como ruptura visual","historico"],
+["A estética independente dos fanzines nos anos 1970-80","historico"],["David Carson e o desconstrutivismo tipográfico dos anos 1990","historico"],
+["A revista Ray Gun e a tipografia caótica","historico"],["Grunge typography e a rejeição da grade suíça","historico"],
+["April Greiman e o design pós-moderno digital","historico"],["A chegada do Macintosh e a revolução do design digital","historico"],
+["O impacto do desktop publishing na produção gráfica","historico"],["Massimo Vignelli e o sistema de identidade do metrô de Nova York","historico"],
+["Paula Scher e o redesenho de identidades corporativas americanas","historico"],["A Pentagram e o modelo de design multidisciplinar","historico"],
+["A história da Push Pin e sua influência editorial","historico"],["Stefan Sagmeister e a provocação no design contemporâneo","historico"],
+["A ascensão do branding emocional nos anos 1990","historico"],["Naomi Klein e a crítica ao 'No Logo'","historico"],
+["A globalização das agências de publicidade nos anos 1980-90","historico"],["A fusão das grandes holdings publicitárias (WPP, Omnicom, Publicis)","historico"],
+["A publicidade brasileira e a fundação da DPZ","historico"],["Washington Olivetto e a criatividade publicitária brasileira","historico"],
+["A história da agência Almap BBDO","historico"],["O Clube de Criação de São Paulo e sua influência na publicidade nacional","historico"],
+["A propaganda no Brasil durante o regime militar","historico"],["Cartazes de campanhas políticas brasileiras e sua evolução visual","historico"],
+["A história do design gráfico na Revista Realidade","historico"],["Aloísio Magalhães e o design de identidade nacional brasileira","historico"],
+["Rogério Duarte e a linguagem visual do Tropicalismo","historico"],["A influência da Bossa Nova na estética publicitária brasileira","historico"],
+["O cartaz cubano revolucionário e sua linguagem gráfica","historico"],["Cartazes de guerra e propaganda no século XX","historico"],
+["A propaganda de guerra americana e a arte de recrutamento (Uncle Sam)","historico"],["Cartazes da Primeira Guerra Mundial e a mobilização visual","historico"],
+["A propaganda nazista e a manipulação estética do design","historico"],["A propaganda como precursora histórica da publicidade moderna","historico"],
+["A Exposição Universal e o nascimento da identidade de marcas industriais","historico"],["A Revolução Industrial e o surgimento da embalagem de massa","historico"],
+["Os primeiros cartazes litográficos do século XIX","historico"],["Jules Chéret e o nascimento do cartaz publicitário ilustrado","historico"],
+["A imprensa de Gutenberg e a origem da tipografia ocidental","historico"],["A história da tipografia: de Garamond a Gutenberg","historico"],
+["O nascimento da tipografia sem serifa no século XIX","historico"],["A Grotesque e a origem das fontes sans-serif modernas","historico"],
+["Helvetica: história e impacto cultural da tipografia suíça","historico"],["Futura e a tipografia geométrica da Bauhaus","historico"],
+["Eric Gill e a tipografia humanista britânica","historico"],["A criação da Times New Roman e o design editorial de jornais","historico"],
+["A história do logotipo da Coca-Cola e sua permanência visual","historico"],["A evolução do logotipo da Pepsi ao longo do século XX","historico"],
+["A criação do símbolo olímpico e sua construção geométrica","historico"],["A história visual da NASA e o logotipo 'worm'","historico"],
+["A identidade visual da IBM sob Paul Rand","historico"],["A criação do logotipo da Nike por Carolyn Davidson","historico"],
+["A evolução da identidade visual da Apple desde 1976","historico"],["Rob Janoff e a criação da maçã mordida da Apple","historico"],
+["A história do cartaz de cinema hollywoodiano clássico","historico"],["Saul Bass e as aberturas de filmes como direção de arte","historico"],
+["Os cartazes de propaganda da era dourada de Hollywood","historico"],["A Pop Art e sua relação com a cultura publicitária de massa","historico"],
+["Andy Warhol e a estética da repetição no design de marca","historico"],["Roy Lichtenstein e a apropriação da linguagem dos quadrinhos","historico"],
+["A influência da fotografia de Richard Avedon na moda publicitária","historico"],["Irving Penn e o still life publicitário como arte","historico"],
+["A revista Vogue e a história da direção de arte de moda","historico"],["Alexey Brodovitch e a direção de arte da Harper's Bazaar","historico"],
+["Fabien Baron e a modernização da direção de arte editorial","historico"],["A história da fotografia publicitária em preto e branco","historico"],
+["A transição do preto e branco para a cor na publicidade impressa","historico"],["A ascensão da fotografia de still de produto no pós-guerra","historico"],
+["A história da animação publicitária e os primeiros comerciais de TV","historico"],["O primeiro comercial de TV veiculado (Bulova, 1941)","historico"],
+["A era clássica dos jingles e da identidade sonora publicitária","historico"],["A ascensão do design digital e o nascimento do web design nos anos 1990","historico"],
+["A bolha ponto-com e a estética do design de interfaces dos anos 2000","historico"],["O surgimento do design responsivo e a era mobile-first","historico"]
+
+];
+
+const CAT_LABEL = {tecnico:'Técnico', analitico:'Analítico', historico:'Histórico'};
+const TIPO_LABEL = {fugaz:'Fugaz', fonte:'Fonte', permanente:'Permanente'};
+const STORAGE_KEY = 'zettelkasten-estudio-v2';
+
+/* ---------- state ---------- */
+let data = {nextId: 1, notes: [], aulas: {}, recall: {}, drawnThemes: []};
+let drawFilter = 'todos';
+let bag = [];
+let drawHistory = [];
+let currentStudyTheme = null;
+let selectedLinks = [];
+let notesFilterTipo = null;
+let notesFilterTema = null;
+let activeIndexTags = [];
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('panel-' + t.dataset.tab).classList.add('active');
+    if(t.dataset.tab === 'notas') renderNotasTab();
+    if(t.dataset.tab === 'aula') renderAulaPicker();
+    if(t.dataset.tab === 'indice') renderIndiceTab();
+    if(t.dataset.tab === 'recall') renderRecallTab();
+  });
+});
+
+/* ---------- storage (abstração: Claude ou navegador padrão) ---------- */
+function hasClaudeStorage(){
+  return typeof window.storage !== 'undefined' && window.storage !== null;
+}
+async function storageGet(key){
+  if(hasClaudeStorage()){
+    try{ const r = await window.storage.get(key, false); return r ? r.value : null; }
+    catch(e){ return null; }
+  }
+  try{ return window.localStorage.getItem(key); }
+  catch(e){ return null; }
+}
+async function storageSet(key, value){
+  if(hasClaudeStorage()){
+    try{ await window.storage.set(key, value, false); return true; }
+    catch(e){ return false; }
+  }
+  try{ window.localStorage.setItem(key, value); return true; }
+  catch(e){ return false; }
+}
+
+async function loadData(){
+  try{
+    const raw = await storageGet(STORAGE_KEY);
+    data = raw ? JSON.parse(raw) : {nextId:1, notes:[], aulas:{}, recall:{}, drawnThemes:[]};
+  }catch(e){
+    data = {nextId:1, notes:[], aulas:{}, recall:{}, drawnThemes:[]};
+  }
+  if(!data.aulas) data.aulas = {};
+  if(!data.recall) data.recall = {};
+  if(!data.drawnThemes) data.drawnThemes = [];
+  document.getElementById('notecount').textContent = data.notes.length;
+}
+async function saveData(){
+  const ok = await storageSet(STORAGE_KEY, JSON.stringify(data));
+  if(!ok) console.error('erro ao salvar');
+  document.getElementById('notecount').textContent = data.notes.length;
+}
+function padId(n){ return '§' + String(n).padStart(3,'0'); }
+function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+/* ---------- diagnóstico de armazenamento ---------- */
+async function checkStorage(){
+  const el = document.getElementById('storage-status');
+  const testKey = STORAGE_KEY + '-ping';
+  try{
+    if(hasClaudeStorage()){
+      await window.storage.set(testKey, '1', false);
+      await window.storage.get(testKey, false);
+      el.textContent = '✓ salvamento automático ativo (Claude)';
+    } else {
+      window.localStorage.setItem(testKey, '1');
+      window.localStorage.getItem(testKey);
+      el.textContent = '✓ salvamento neste navegador ativo';
+    }
+    el.className = 'storage-status ok';
+  }catch(e){
+    el.textContent = '⚠ armazenamento indisponível — use exportar/importar como backup';
+    el.className = 'storage-status fail';
+  }
+}
+
+
+/* ---------- backup manual (json) ---------- */
+function exportBackup(){
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'notas-zettelkasten-' + new Date().toISOString().slice(0,10) + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
+
+document.getElementById('export-btn').addEventListener('click', exportBackup);
+
+/* ---------- exportar notas em PDF ---------- */
+function filenameSafe(s){
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').toLowerCase().replace(/^-+|-+$/g,'').slice(0,60) || 'notas';
+}
+
+function exportNotesToPDF(notesArray, title){
+  if(!notesArray || notesArray.length===0){ alert('Não há notas para exportar nesse filtro.'); return; }
+  if(!window.jspdf){ alert('A biblioteca de PDF ainda está carregando — tente novamente em alguns segundos.'); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({unit:'pt', format:'a4'});
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const margin = 50;
+  const maxWidth = pageWidth - margin*2;
+  let y = margin;
+
+  function ensureSpace(h){
+    if(y + h > pageHeight - margin){ doc.addPage(); y = margin; }
+  }
+
+  doc.setFont('helvetica','bold'); doc.setFontSize(15);
+  doc.text(title, margin, y); y += 20;
+  doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(120);
+  doc.text('Exportado em ' + new Date().toLocaleDateString('pt-BR') + ' \u00b7 ' + notesArray.length + ' nota(s)', margin, y);
+  y += 26;
+
+  notesArray.forEach(n=>{
+    ensureSpace(40);
+    doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(110);
+    doc.text((n.id + ' \u00b7 ' + TIPO_LABEL[n.tipo].toUpperCase() + ' \u00b7 ' + n.date), margin, y);
+    y += 15;
+
+    doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(20);
+    const temaLines = doc.splitTextToSize(n.tema, maxWidth);
+    ensureSpace(temaLines.length*14);
+    doc.text(temaLines, margin, y); y += temaLines.length*14 + 6;
+
+    if(n.content){
+      doc.setFont('helvetica','normal'); doc.setFontSize(10.5); doc.setTextColor(30);
+      const contentLines = doc.splitTextToSize(n.content, maxWidth);
+      contentLines.forEach(line=>{ ensureSpace(14); doc.text(line, margin, y); y += 14; });
+      y += 4;
+    }
+    if(n.fonte){
+      doc.setFont('helvetica','italic'); doc.setFontSize(9.5); doc.setTextColor(110);
+      const fonteLines = doc.splitTextToSize('Fonte: ' + n.fonte, maxWidth);
+      fonteLines.forEach(line=>{ ensureSpace(12); doc.text(line, margin, y); y += 12; });
+      y += 4;
+    }
+    if(n.tags && n.tags.length){
+      doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(90);
+      const tagLines = doc.splitTextToSize('Tags: ' + n.tags.join(', '), maxWidth);
+      tagLines.forEach(line=>{ ensureSpace(12); doc.text(line, margin, y); y += 12; });
+    }
+    ensureSpace(14);
+    doc.setDrawColor(225);
+    doc.line(margin, y, pageWidth - margin, y);
+    y += 20;
+  });
+
+  doc.save(filenameSafe(title) + '.pdf');
+}
+
+document.getElementById('export-pdf-btn').addEventListener('click', ()=>{
+  exportNotesToPDF(data.notes.slice().reverse(), 'Notas - Estudio de Direcao de Arte');
+});
+document.getElementById('export-filtered-pdf-btn').addEventListener('click', ()=>{
+  exportNotesToPDF(lastFilteredIndexNotes, 'Notas filtradas - Estudio de Direcao de Arte');
+});
+
+document.getElementById('import-btn').addEventListener('click', ()=>{
+  document.getElementById('import-file').click();
+});
+document.getElementById('import-file').addEventListener('change', (ev)=>{
+  const file = ev.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = async ()=>{
+    try{
+      const parsed = JSON.parse(reader.result);
+      if(!parsed || !Array.isArray(parsed.notes)) throw new Error('formato inválido');
+      const merge = confirm('Importar ' + parsed.notes.length + ' nota(s)?\nOK = mesclar com as notas atuais\nCancelar = substituir tudo pelas notas do arquivo');
+      if(merge){
+        const existingIds = new Set(data.notes.map(n=>n.id));
+        parsed.notes.forEach(n=>{ if(!existingIds.has(n.id)) data.notes.push(n); });
+        data.nextId = Math.max(data.nextId, parsed.nextId || 1);
+        data.aulas = {...(parsed.aulas||{}), ...data.aulas};
+      } else {
+        data = parsed;
+        if(!data.aulas) data.aulas = {};
+        if(!data.recall) data.recall = {};
+        if(!data.drawnThemes) data.drawnThemes = [];
+      }
+      await saveData();
+      renderNotasTab(); renderAulaPicker(); renderIndiceTab();
+      alert('Backup importado com sucesso.');
+    }catch(e){
+      alert('Não foi possível importar esse arquivo. Verifique se é um backup exportado por esta ferramenta.');
+    }
+    ev.target.value = '';
+  };
+  reader.readAsText(file);
+});
+
+/* ---------- SORTEIO ---------- */
+function refillBag(){
+  bag = THEMES.map((t,i)=>({t,i})).filter(o => drawFilter==='todos' || o.t[1]===drawFilter).map(o=>o.i);
+  for(let i=bag.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [bag[i],bag[j]]=[bag[j],bag[i]]; }
+}
+refillBag();
+
+document.querySelectorAll('#filters .chip').forEach(c=>{
+  c.addEventListener('click', ()=>{
+    document.querySelectorAll('#filters .chip').forEach(x=>x.classList.remove('on'));
+    c.classList.add('on');
+    drawFilter = c.dataset.v;
+    refillBag();
+  });
+});
+
+let lastDrawn = null;
+document.getElementById('draw-btn').addEventListener('click', ()=>{
+  if(bag.length===0) refillBag();
+  const idx = bag.pop();
+  const [theme, cat] = THEMES[idx];
+  lastDrawn = {theme, cat};
+  document.getElementById('draw-zone').innerHTML =
+    `<div class="cat-tag ${cat}">${CAT_LABEL[cat]}</div><div class="theme">${theme}</div>`;
+  drawHistory.unshift(lastDrawn);
+  if(drawHistory.length>12) drawHistory.pop();
+  renderDrawHistory();
+  document.getElementById('study-btn').disabled = false;
+});
+
+document.getElementById('study-btn').addEventListener('click', async ()=>{
+  if(!lastDrawn) return;
+  currentStudyTheme = lastDrawn;
+  if(!data.drawnThemes.includes(lastDrawn.theme)){
+    data.drawnThemes.push(lastDrawn.theme);
+    await saveData();
+  }
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  document.querySelector('.tab[data-tab="notas"]').classList.add('active');
+  document.getElementById('panel-notas').classList.add('active');
+  renderNotasTab();
+  document.getElementById('f-tema').value = currentStudyTheme.theme;
+  updateCurrentStudyBanner();
+});
+
+document.getElementById('reset-link').addEventListener('click', ()=>{
+  refillBag(); drawHistory=[]; lastDrawn=null;
+  document.getElementById('draw-zone').innerHTML = '<div class="placeholder">Clique em "Sortear tema" para começar</div>';
+  document.getElementById('study-btn').disabled = true;
+  renderDrawHistory();
+});
+
+function renderDrawHistory(){
+  const el = document.getElementById('history');
+  if(drawHistory.length===0){ el.innerHTML = '<div class="empty-note">Nenhum tema sorteado ainda.</div>'; return; }
+  el.innerHTML = drawHistory.map(h=>`<div class="hist-item"><span>${h.theme}</span><span class="tag">${CAT_LABEL[h.cat]}</span></div>`).join('');
+}
+renderDrawHistory();
+
+/* ---------- NOTAS ---------- */
+function updateCurrentStudyBanner(){
+  const banner = document.getElementById('current-study');
+  if(currentStudyTheme){
+    banner.style.display='flex';
+    document.getElementById('current-study-theme').textContent = currentStudyTheme.theme;
+  } else {
+    banner.style.display='none';
+  }
+}
+document.getElementById('clear-study').addEventListener('click', ()=>{
+  currentStudyTheme = null;
+  document.getElementById('f-tema').value = '';
+  updateCurrentStudyBanner();
+});
+
+function renderLinkBox(){
+  const box = document.getElementById('link-box');
+  if(data.notes.length===0){ box.innerHTML='<div class="empty-note">Nenhuma nota arquivada ainda para vincular.</div>'; return; }
+  box.innerHTML = '';
+  data.notes.slice().reverse().forEach(n=>{
+    const chip = document.createElement('div');
+    chip.className = 'chip' + (selectedLinks.includes(n.id) ? ' link-on' : '');
+    const preview = n.content.length>28 ? n.content.slice(0,28)+'…' : n.content;
+    chip.textContent = n.id + ' · ' + preview;
+    chip.addEventListener('click', ()=>{
+      if(selectedLinks.includes(n.id)) selectedLinks = selectedLinks.filter(x=>x!==n.id);
+      else selectedLinks.push(n.id);
+      renderLinkBox();
+    });
+    box.appendChild(chip);
+  });
+}
+
+function resetNoteForm(){
+  document.getElementById('f-tema').value = currentStudyTheme ? currentStudyTheme.theme : '';
+  document.getElementById('f-fugaz').value = '';
+  document.getElementById('f-fonte-ref').value = '';
+  document.getElementById('f-fonte-texto').value = '';
+  document.getElementById('f-permanente').value = '';
+  document.getElementById('f-tags').value = '';
+  document.getElementById('f-gdoc').value = '';
+  document.getElementById('f-notebook').value = '';
+  selectedLinks = [];
+  renderLinkBox();
+}
+
+document.getElementById('new-gdoc-btn').addEventListener('click', ()=>{
+  window.open('https://docs.google.com/document/create', '_blank');
+});
+document.getElementById('open-notebooklm-btn').addEventListener('click', ()=>{
+  window.open('https://notebooklm.google.com/', '_blank');
+});
+
+document.getElementById('save-note-btn').addEventListener('click', async ()=>{
+  const tema = document.getElementById('f-tema').value.trim();
+  const fugazTxt = document.getElementById('f-fugaz').value.trim();
+  const fonteRef = document.getElementById('f-fonte-ref').value.trim();
+  const fonteTxt = document.getElementById('f-fonte-texto').value.trim();
+  const permTxt = document.getElementById('f-permanente').value.trim();
+  const tagsRaw = document.getElementById('f-tags').value.trim();
+  const tags = tagsRaw ? tagsRaw.split(',').map(t=>t.trim()).filter(Boolean) : [];
+  const googleDoc = document.getElementById('f-gdoc').value.trim();
+  const notebook = document.getElementById('f-notebook').value.trim();
+  const today = new Date().toISOString().slice(0,10);
+
+  if(!tema){ alert('Preencha o tema desta sessão de estudo.'); return; }
+  if(!fugazTxt && !(fonteRef||fonteTxt) && !permTxt){
+    alert('Preencha ao menos um dos três blocos: nota fugaz, fonte/leitura ou permanente.');
+    return;
+  }
+  if(fonteTxt && !fonteRef){ alert('A nota de fonte/leitura precisa de uma referência.'); return; }
+
+  const createdIds = [];
+
+  if(fugazTxt){
+    const note = {id: padId(data.nextId), tema, tipo:'fugaz', content: fugazTxt, fonte:'', links:[...selectedLinks], tags, googleDoc, notebook, date: today};
+    data.notes.push(note); createdIds.push(note.id); data.nextId++;
+  }
+  if(fonteTxt || fonteRef){
+    const note = {id: padId(data.nextId), tema, tipo:'fonte', content: fonteTxt, fonte: fonteRef, links:[...selectedLinks], tags, googleDoc, notebook, date: today};
+    data.notes.push(note); createdIds.push(note.id); data.nextId++;
+  }
+  if(permTxt){
+    const siblingLinks = createdIds.slice();
+    const note = {id: padId(data.nextId), tema, tipo:'permanente', content: permTxt, fonte:'', links:[...new Set([...selectedLinks, ...siblingLinks])], tags, googleDoc, notebook, date: today};
+    data.notes.push(note); createdIds.push(note.id); data.nextId++;
+  }
+
+  if(!data.drawnThemes.includes(tema)) data.drawnThemes.push(tema);
+
+  await saveData();
+  resetNoteForm();
+  renderNotasTab();
+
+  const msg = document.getElementById('saved-msg');
+  msg.style.display='inline';
+  setTimeout(()=>{ msg.style.display='none'; }, 2200);
+});
+
+function computeStats(){
+  document.getElementById('stat-total').textContent = data.notes.length;
+  document.getElementById('stat-permanentes').textContent = data.notes.filter(n=>n.tipo==='permanente').length;
+  document.getElementById('stat-temas').textContent = new Set(data.notes.map(n=>n.tema)).size;
+}
+
+function renderNotesFilters(){
+  const row = document.getElementById('notes-filter');
+  const temas = [...new Set(data.notes.map(n=>n.tema))];
+  row.innerHTML = '';
+  const allTipo = document.createElement('div');
+  allTipo.className = 'chip' + (notesFilterTipo===null?' on':'');
+  allTipo.textContent = 'Todos os tipos';
+  allTipo.addEventListener('click', ()=>{ notesFilterTipo=null; renderNotesList(); renderNotesFilters(); });
+  row.appendChild(allTipo);
+  ['fugaz','fonte','permanente'].forEach(tp=>{
+    const c = document.createElement('div');
+    c.className = 'chip' + (notesFilterTipo===tp ? ' on tipo-'+tp : '');
+    c.textContent = TIPO_LABEL[tp];
+    c.addEventListener('click', ()=>{ notesFilterTipo = (notesFilterTipo===tp?null:tp); renderNotesList(); renderNotesFilters(); });
+    row.appendChild(c);
+  });
+  if(temas.length){
+    const sep = document.createElement('div');
+    sep.className = 'filter-sep';
+    row.appendChild(sep);
+    temas.forEach(tm=>{
+      const c = document.createElement('div');
+      const isOn = notesFilterTema===tm;
+      c.className = 'chip' + (isOn ? ' on' : '');
+      if(isOn){ c.style.background='var(--ink)'; c.style.borderColor='var(--ink)'; c.style.color='#fff'; }
+      c.textContent = tm.length>26 ? tm.slice(0,26)+'…' : tm;
+      c.addEventListener('click', ()=>{ notesFilterTema = (notesFilterTema===tm?null:tm); renderNotesList(); renderNotesFilters(); });
+      row.appendChild(c);
+    });
+  }
+}
+
+function noteCardHtml(n, listPrefix){
+  const linkedNotes = n.links.map(lid => data.notes.find(x=>x.id===lid)).filter(Boolean);
+  return `
+    <div class="note-card" id="${listPrefix}-${n.id}" data-open-id="${n.id}" style="cursor:pointer;">
+      <div class="idbox">${n.id}</div>
+      <button class="del" data-id="${n.id}">excluir</button>
+      <div class="meta"><span class="tipo-badge ${n.tipo}">${TIPO_LABEL[n.tipo]}</span><span>${escapeHtml(n.tema)} · ${n.date}</span></div>
+      ${n.content ? `<p class="content">${escapeHtml(n.content)}</p>` : ''}
+      ${n.fonte ? `<p class="src">Fonte: ${escapeHtml(n.fonte)}</p>` : ''}
+      ${linkedNotes.length ? `<div class="links-row"><span class="lbl">Vinculada a:</span>${linkedNotes.map(l=>`<span class="linkchip" data-goto="${listPrefix}-${l.id}">${l.id}</span>`).join('')}</div>` : ''}
+      ${n.tags.length ? `<div class="tags-row">${n.tags.map(t=>`<span data-tag="${escapeHtml(t)}">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+      ${(n.googleDoc || n.notebook) ? `<div class="ext-row">${n.googleDoc ? `<a href="${escapeHtml(n.googleDoc)}" target="_blank" class="gdoc" data-extlink="1">📄 Google Docs</a>` : ''}${n.notebook ? `<a href="${escapeHtml(n.notebook)}" target="_blank" class="notebook" data-extlink="1">✦ NotebookLM</a>` : ''}</div>` : ''}
+    </div>`;
+}
+
+function wireNoteCardEvents(container, listPrefix, onDelete){
+  container.querySelectorAll('.del').forEach(btn=>{
+    btn.addEventListener('click', async (ev)=>{
+      ev.stopPropagation();
+      data.notes = data.notes.filter(n=>n.id !== btn.dataset.id);
+      await saveData();
+      onDelete();
+    });
+  });
+  container.querySelectorAll('.linkchip').forEach(chip=>{
+    chip.addEventListener('click', (ev)=>{
+      ev.stopPropagation();
+      const target = document.getElementById(chip.dataset.goto);
+      if(target){
+        target.scrollIntoView({behavior:'smooth', block:'center'});
+        target.classList.add('highlight');
+        setTimeout(()=>target.classList.remove('highlight'), 1400);
+      }
+    });
+  });
+  container.querySelectorAll('a[data-extlink]').forEach(a=>{
+    a.addEventListener('click', (ev)=>{ ev.stopPropagation(); });
+  });
+  container.querySelectorAll('.note-card[data-open-id]').forEach(card=>{
+    card.addEventListener('click', ()=>{
+      const note = data.notes.find(n=>n.id === card.dataset.openId);
+      if(note) openNoteModal(note);
+    });
+  });
+}
+
+function renderNotesList(){
+  const list = document.getElementById('notes-list');
+  let shown = data.notes.slice().reverse();
+  if(notesFilterTipo) shown = shown.filter(n=>n.tipo===notesFilterTipo);
+  if(notesFilterTema) shown = shown.filter(n=>n.tema===notesFilterTema);
+
+  if(shown.length===0){
+    list.innerHTML = '<div class="empty">Nenhuma nota arquivada ainda. Estude um tema e registre sua primeira nota acima.</div>';
+    return;
+  }
+  list.innerHTML = shown.map(n=>noteCardHtml(n,'note')).join('');
+  wireNoteCardEvents(list, 'note', renderNotasTab);
+  list.querySelectorAll('.tags-row span').forEach(t=>{
+    t.addEventListener('click', (ev)=>{
+      ev.stopPropagation();
+      document.querySelector('.tab[data-tab="indice"]').click();
+      const tag = t.dataset.tag;
+      if(!activeIndexTags.includes(tag)) activeIndexTags = [tag];
+      renderIndiceTab();
+    });
+  });
+}
+
+function renderNotasTab(){
+  renderLinkBox();
+  computeStats();
+  renderNotesFilters();
+  renderNotesList();
+  updateCurrentStudyBanner();
+}
+
+/* ---------- AULA ---------- */
+function renderAulaPicker(){
+  const select = document.getElementById('aula-tema-select');
+  const current = select.value;
+  const temas = [...new Set(data.notes.map(n=>n.tema))];
+  select.innerHTML = '<option value="">Selecione um tema estudado...</option>' +
+    temas.map(t=>`<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+  if(temas.includes(current)) select.value = current;
+}
+
+function loadAulaDraft(tema){
+  const d = data.aulas[tema] || {intro:'', dev:'', aplic:'', ref:'', link:''};
+  document.getElementById('aula-intro').value = d.intro || '';
+  document.getElementById('aula-dev').value = d.dev || '';
+  document.getElementById('aula-aplic').value = d.aplic || '';
+  document.getElementById('aula-ref').value = d.ref || '';
+  document.getElementById('aula-link').value = d.link || '';
+}
+
+document.getElementById('aula-tema-select').addEventListener('change', ()=>{
+  const tema = document.getElementById('aula-tema-select').value;
+  const form = document.getElementById('aula-form');
+  const empty = document.getElementById('aula-empty');
+  if(!tema){ form.style.display='none'; empty.style.display='block'; return; }
+  form.style.display='block'; empty.style.display='none';
+  loadAulaDraft(tema);
+  document.getElementById('aula-pending').innerHTML = '';
+});
+
+document.getElementById('gen-aula-btn').addEventListener('click', ()=>{
+  const tema = document.getElementById('aula-tema-select').value;
+  if(!tema){ alert('Selecione um tema primeiro.'); return; }
+  document.getElementById('aula-form').style.display='block';
+  document.getElementById('aula-empty').style.display='none';
+
+  const permanentes = data.notes.filter(n=>n.tema===tema && n.tipo==='permanente');
+  const fontes = data.notes.filter(n=>n.tema===tema && n.tipo==='fonte');
+  const fugazes = data.notes.filter(n=>n.tema===tema && n.tipo==='fugaz');
+
+  const devText = permanentes.length
+    ? permanentes.map((n,i)=>(i+1)+'. '+n.content).join('\n\n')
+    : '';
+  const refText = fontes.length
+    ? fontes.map(f=>'- ' + (f.fonte || f.content)).join('\n')
+    : '';
+
+  if(devText) document.getElementById('aula-dev').value = devText;
+  if(refText) document.getElementById('aula-ref').value = refText;
+  document.getElementById('aula-dev-count').textContent = permanentes.length + ' nota(s) permanente(s)';
+
+  const pending = document.getElementById('aula-pending');
+  pending.innerHTML = '';
+  if(permanentes.length===0){
+    pending.innerHTML = '<div class="empty" style="text-align:left;">Esse tema ainda não tem notas permanentes — escreva o desenvolvimento manualmente ou volte à aba Notas.</div>';
+  } else if(fugazes.length){
+    pending.innerHTML = `<div class="empty" style="text-align:left;">${fugazes.length} nota(s) fugaz(es) deste tema ainda não viraram permanentes.</div>`;
+  }
+});
+
+document.getElementById('save-aula-btn').addEventListener('click', async ()=>{
+  const tema = document.getElementById('aula-tema-select').value;
+  if(!tema){ alert('Selecione um tema primeiro.'); return; }
+  data.aulas[tema] = {
+    intro: document.getElementById('aula-intro').value,
+    dev: document.getElementById('aula-dev').value,
+    aplic: document.getElementById('aula-aplic').value,
+    ref: document.getElementById('aula-ref').value,
+    link: document.getElementById('aula-link').value
+  };
+  await saveData();
+  const m = document.getElementById('saved-aula-msg');
+  m.style.display='inline';
+  setTimeout(()=>{ m.style.display='none'; }, 2000);
+});
+
+document.getElementById('copy-aula-btn').addEventListener('click', async ()=>{
+  const tema = document.getElementById('aula-tema-select').value;
+  if(!tema){ alert('Selecione um tema primeiro.'); return; }
+  const intro = document.getElementById('aula-intro').value;
+  const dev = document.getElementById('aula-dev').value;
+  const aplic = document.getElementById('aula-aplic').value;
+  const ref = document.getElementById('aula-ref').value;
+  const link = document.getElementById('aula-link').value;
+
+  const compiled = 'AULA — ' + tema + '\n\n' +
+    '1. INTRODUÇÃO\n' + (intro || '(não preenchido)') + '\n\n' +
+    '2. DESENVOLVIMENTO DO TEMA\n' + (dev || '(não preenchido)') + '\n\n' +
+    '3. APLICABILIDADE NO TRABALHO\n' + (aplic || '(não preenchido)') + '\n\n' +
+    '4. REFERÊNCIAS\n' + (ref || '(não preenchido)') + '\n\n' +
+    '5. LINK DO RESUMO\n' + (link || '(não preenchido)');
+
+  try{
+    await navigator.clipboard.writeText(compiled);
+    const m = document.getElementById('copied-msg');
+    m.style.display='inline';
+    setTimeout(()=>{ m.style.display='none'; }, 2000);
+  }catch(e){
+    alert('Não foi possível copiar automaticamente. Selecione o texto manualmente.');
+  }
+});
+
+/* ---------- INDICE ---------- */
+let indexSearchTerm = '';
+let lastFilteredIndexNotes = [];
+document.getElementById('idx-search').addEventListener('input', (ev)=>{
+  indexSearchTerm = ev.target.value.trim().toLowerCase();
+  renderIndiceTab();
+});
+
+function getFilteredIndexNotes(){
+  let shown = data.notes.slice().reverse();
+  if(activeIndexTags.length){
+    shown = shown.filter(n => activeIndexTags.every(t => n.tags.includes(t)));
+  }
+  if(indexSearchTerm){
+    shown = shown.filter(n => {
+      const haystack = [n.content, n.tema, n.fonte, n.id, ...(n.tags||[])].join(' ').toLowerCase();
+      return haystack.includes(indexSearchTerm);
+    });
+  }
+  return shown;
+}
+
+function renderIndiceTab(){
+  document.getElementById('idx-total').textContent = data.notes.length;
+  const tagCounts = {};
+  data.notes.forEach(n => n.tags.forEach(t => { tagCounts[t] = (tagCounts[t]||0) + 1; }));
+  const tagList = Object.keys(tagCounts).sort();
+  document.getElementById('idx-tags').textContent = tagList.length;
+
+  activeIndexTags = activeIndexTags.filter(t => tagList.includes(t));
+
+  const cloud = document.getElementById('tag-cloud');
+  if(tagList.length===0){
+    cloud.innerHTML = '<div class="empty-note">Nenhuma tag livre cadastrada ainda. Adicione tags ao arquivar notas.</div>';
+  } else {
+    cloud.innerHTML = tagList.map(t=>
+      `<div class="tag-chip ${activeIndexTags.includes(t)?'on':''}" data-tag="${escapeHtml(t)}">${escapeHtml(t)}<span class="n">${tagCounts[t]}</span></div>`
+    ).join('');
+    cloud.querySelectorAll('.tag-chip').forEach(chip=>{
+      chip.addEventListener('click', ()=>{
+        const tag = chip.dataset.tag;
+        if(activeIndexTags.includes(tag)) activeIndexTags = activeIndexTags.filter(x=>x!==tag);
+        else activeIndexTags.push(tag);
+        renderIndiceTab();
+      });
+    });
+  }
+
+  const list = document.getElementById('idx-list');
+  const shown = getFilteredIndexNotes();
+  lastFilteredIndexNotes = shown;
+  if(shown.length===0){
+    list.innerHTML = '<div class="empty">Nenhuma nota corresponde a esse filtro.</div>';
+    return;
+  }
+  list.innerHTML = shown.map(n=>noteCardHtml(n,'idx')).join('');
+  wireNoteCardEvents(list, 'idx', renderIndiceTab);
+  list.querySelectorAll('.tags-row span').forEach(t=>{
+    t.addEventListener('click', (ev)=>{
+      ev.stopPropagation();
+      const tag = t.dataset.tag;
+      if(!activeIndexTags.includes(tag)) activeIndexTags.push(tag);
+      renderIndiceTab();
+    });
+  });
+}
+
+/* ---------- MODAL DE NOTA ---------- */
+function openNoteModal(note){
+  const linkedNotes = note.links.map(lid => data.notes.find(x=>x.id===lid)).filter(Boolean);
+  const body = document.getElementById('modal-body');
+  body.innerHTML = `
+    <div class="meta">${note.id} · ${note.date}</div>
+    <span class="tipo-badge ${note.tipo}">${TIPO_LABEL[note.tipo]}</span>
+    <h3>${escapeHtml(note.tema)}</h3>
+    ${note.content ? `<p class="content">${escapeHtml(note.content)}</p>` : ''}
+    ${note.fonte ? `<p class="src">Fonte: ${escapeHtml(note.fonte)}</p>` : ''}
+    ${linkedNotes.length ? `<div class="links-row">Vinculada a: ${linkedNotes.map(l=>l.id).join(', ')}</div>` : ''}
+    ${note.tags && note.tags.length ? `<div class="tags-row">${note.tags.map(t=>`<span>${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+    <div class="modal-actions">
+      <a href="#" id="modal-pdf-btn" class="pdf">⇩ Exportar PDF</a>
+      ${note.googleDoc ? `<a href="${escapeHtml(note.googleDoc)}" target="_blank" class="gdoc">📄 Abrir no Google Docs</a>` : ''}
+      ${note.notebook ? `<a href="${escapeHtml(note.notebook)}" target="_blank" class="notebook">✦ Abrir no NotebookLM</a>` : ''}
+    </div>
+  `;
+  document.getElementById('modal-pdf-btn').addEventListener('click', (ev)=>{
+    ev.preventDefault();
+    exportNotesToPDF([note], 'Nota ' + note.id + ' - ' + note.tema);
+  });
+  document.getElementById('note-modal').classList.add('open');
+}
+function closeNoteModal(){
+  document.getElementById('note-modal').classList.remove('open');
+}
+document.getElementById('modal-close-btn').addEventListener('click', closeNoteModal);
+document.getElementById('note-modal').addEventListener('click', (ev)=>{
+  if(ev.target.id === 'note-modal') closeNoteModal();
+});
+
+/* ---------- TEMAS NOVOS / ACTIVE RECALL ---------- */
+const RATING_INTERVAL_DAYS = {esqueci: 1, parcial: 3, bem: 7};
+const RATING_LABEL = {esqueci: 'Não lembrei', parcial: 'Lembrei em parte', bem: 'Lembrei bem'};
+
+function findThemeCategory(tema){
+  const found = THEMES.find(t=>t[0]===tema);
+  return found ? found[1] : null;
+}
+
+function getNewThemes(){
+  const consolidated = new Set(data.notes.filter(n=>n.tipo==='permanente').map(n=>n.tema));
+  const candidates = new Set([...(data.drawnThemes||[]), ...data.notes.map(n=>n.tema)]);
+  return [...candidates].filter(t => t && !consolidated.has(t));
+}
+
+function addDays(dateStr, days){
+  const d = new Date(dateStr + 'T00:00:00');
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0,10);
+}
+
+function recallInfo(tema){
+  const r = data.recall[tema];
+  const today = new Date().toISOString().slice(0,10);
+  if(!r || !r.attempts || r.attempts.length===0){
+    return {label:'nunca testado', urgent:true, sortKey:'0000-00-00'};
+  }
+  const due = !r.nextReview || r.nextReview <= today;
+  return {
+    label: due ? 'revisar agora' : ('próxima revisão: ' + r.nextReview),
+    urgent: due,
+    sortKey: r.nextReview || '0000-00-00'
+  };
+}
+
+function renderRecallTab(){
+  const list = document.getElementById('recall-list');
+  const themes = getNewThemes();
+  if(themes.length===0){
+    list.innerHTML = '<div class="empty" style="background:rgba(255,255,255,0.08);color:#C7C7CC;">Nenhum tema pendente — tudo que você sorteou ou estudou já virou nota permanente. Sorteie um novo tema para começar.</div>';
+    return;
+  }
+  themes.sort((a,b) => recallInfo(a).sortKey.localeCompare(recallInfo(b).sortKey));
+
+  list.innerHTML = themes.map((tema, i) => {
+    const cat = findThemeCategory(tema);
+    const supportNotes = data.notes.filter(n => n.tema === tema);
+    const r = data.recall[tema];
+    const info = recallInfo(tema);
+    return `
+      <div class="recall-card" data-tema="${escapeHtml(tema)}" data-idx="${i}">
+        <div class="recall-head">
+          ${cat ? `<span class="cat-tag">${CAT_LABEL[cat]}</span>` : '<span></span>'}
+          <span class="recall-status ${info.urgent ? 'urgent' : ''}">${info.label}</span>
+        </div>
+        <h4>${escapeHtml(tema)}</h4>
+        <div class="recall-meta">${supportNotes.length} nota(s) de apoio · ${r && r.attempts ? r.attempts.length : 0} revisão(ões) já feita(s)</div>
+        <button class="stamp-btn recall-toggle" data-idx="${i}">Praticar recall</button>
+        <div class="recall-body" id="recall-body-${i}" style="display:none;">
+          <label class="field-label" style="color:#9C9CA3;">Sem olhar suas notas, escreva o que lembra sobre este tema</label>
+          <textarea class="recall-input" id="recall-input-${i}" placeholder="Recupere da memória, sem consultar nada..."></textarea>
+          <div class="actions" style="margin-top:10px;">
+            <button class="stamp-btn recall-compare" data-idx="${i}">Comparar com minhas notas</button>
+          </div>
+          <div class="recall-reveal" id="recall-reveal-${i}" style="display:none;"></div>
+        </div>
+      </div>`;
+  }).join('');
+
+  wireRecallEvents(themes);
+}
+
+function wireRecallEvents(themes){
+  document.querySelectorAll('.recall-toggle').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const body = document.getElementById('recall-body-' + btn.dataset.idx);
+      body.style.display = body.style.display === 'none' ? 'block' : 'none';
+    });
+  });
+
+  document.querySelectorAll('.recall-compare').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const idx = btn.dataset.idx;
+      const tema = themes[idx];
+      const supportNotes = data.notes.filter(n => n.tema === tema);
+      const reveal = document.getElementById('recall-reveal-' + idx);
+
+      let notesHtml = '';
+      if(supportNotes.length === 0){
+        notesHtml = '<div class="empty" style="background:rgba(255,255,255,0.08);color:#C7C7CC;text-align:left;">Você ainda não tem notas de apoio para comparar. Registre uma nota rápida sobre esse tema.</div>';
+      } else {
+        notesHtml = supportNotes.map(n =>
+          `<div class="note-ref"><span class="tag">${TIPO_LABEL[n.tipo]} · ${n.id}</span>${escapeHtml(n.content || n.fonte || '')}</div>`
+        ).join('');
+      }
+
+      reveal.innerHTML = `
+        ${notesHtml}
+        <div class="recall-rate">
+          <button class="rate-btn" data-rating="esqueci" data-idx="${idx}">Não lembrei</button>
+          <button class="rate-btn" data-rating="parcial" data-idx="${idx}">Lembrei em parte</button>
+          <button class="rate-btn" data-rating="bem" data-idx="${idx}">Lembrei bem</button>
+        </div>
+        <div class="recall-rated-msg" id="recall-rated-${idx}">✓ revisão registrada</div>
+      `;
+      reveal.style.display = 'block';
+
+      reveal.querySelectorAll('.rate-btn').forEach(rb=>{
+        rb.addEventListener('click', async ()=>{
+          const rating = rb.dataset.rating;
+          const recallText = document.getElementById('recall-input-' + idx).value.trim();
+          const today = new Date().toISOString().slice(0,10);
+          if(!data.recall[tema]) data.recall[tema] = {attempts: []};
+          data.recall[tema].attempts.push({date: today, rating, recallText});
+          data.recall[tema].nextReview = addDays(today, RATING_INTERVAL_DAYS[rating]);
+          await saveData();
+          const msg = document.getElementById('recall-rated-' + idx);
+          msg.style.display = 'block';
+          setTimeout(()=>{ renderRecallTab(); }, 900);
+        });
+      });
+    });
+  });
+}
+
+/* ---------- init ---------- */
+checkStorage();
+loadData().then(()=>{ renderNotasTab(); renderAulaPicker(); renderIndiceTab(); renderRecallTab(); });
+
+</script>
+</body>
+</html>
